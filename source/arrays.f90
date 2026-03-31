@@ -88,8 +88,8 @@ contains
         ! Assign the C pointers
         arr%ndims = ndims
         arr%total_size = total_size
-        arr%shape_ptr = C_LOC(data_arr)
-        arr%data_ptr = C_LOC(shape_arr)
+        arr%shape_ptr = C_LOC(shape_arr)
+        arr%data_ptr = C_LOC(data_arr)
         arr%own_data = 1 
     end function allocate_and_create
 
@@ -240,17 +240,15 @@ contains
     subroutine assign_array(arr1, arr2)
         ! subroutine to assign the array1 to array2. It does not create a new array.
         ! It justs changes the pointers of array2 to the pointers of array1.
-        type(ND_Array), intent(out) :: arr1
+        type(ND_Array), intent(inout) :: arr1
         type(ND_Array), intent(in) :: arr2
-
-        ! Deallocate the data array if allocated
-        call free_array(arr1)
 
         ! Assign the C pointers
         arr1%ndims = arr2%ndims
         arr1%total_size = arr2%total_size
         arr1%shape_ptr = arr2%shape_ptr
         arr1%data_ptr = arr2%data_ptr
+        arr1%own_data = arr2%own_data
 
     end subroutine assign_array
     !!!!!!!!!!!!!!!!!!END ACCESSING AND MANIPULATING ARRAYS !!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -444,15 +442,15 @@ contains
         arr%ndims = size(shape_arr)
         arr%total_size = total_size
         arr%shape_ptr = C_LOC(shape_ptr)
-        arr%data_ptr = C_LOC(data_ptr)
-        arr%own_data = own_data 
+        arr%data_ptr = C_LOC(data_array)
+        arr%own_data = own_data
     end function from_intrinsic
 
     subroutine convert_to_1D_array(arr, f_1D)
         implicit none
         type(ND_Array), intent(in) :: arr
         real(c_double), dimension(:), pointer :: f_1D
-        if (arr%ndims /= 1) error stop 'Array must have 4 dimensions.'
+        if (arr%ndims /= 1) error stop 'Array must have 1 dimension.'
         call C_F_POINTER(arr%data_ptr, f_1D, [arr%total_size])
     end subroutine convert_to_1D_array
 
@@ -461,7 +459,7 @@ contains
         type(ND_Array), intent(in) :: arr
         real(c_double), dimension(:, :), pointer :: f_2D
         integer(c_int), dimension(:), pointer :: f_shape
-        if (arr%ndims /= 2) error stop 'Array must have 4 dimensions.'
+        if (arr%ndims /= 2) error stop 'Array must have 2 dimensions.'
 
         call C_F_POINTER(arr%shape_ptr, f_shape, [arr%ndims])
         call C_F_POINTER(arr%data_ptr, f_2D, f_shape)
@@ -472,7 +470,7 @@ contains
         type(ND_Array), intent(in) :: arr
         real(c_double), dimension(:, :, :), pointer :: f_3D
         integer(c_int), dimension(:), pointer :: f_shape
-        if (arr%ndims /= 3) error stop 'Array must have 4 dimensions.'
+        if (arr%ndims /= 3) error stop 'Array must have 3 dimensions.'
 
         call C_F_POINTER(arr%shape_ptr, f_shape, [arr%ndims])
         call C_F_POINTER(arr%data_ptr, f_3D, f_shape)
@@ -483,6 +481,7 @@ contains
         type(ND_Array), intent(in) :: arr
         real(dp), pointer :: f_4D(:, :, :, :)
         integer(c_int), pointer :: f_shape(:)
+        if (arr%ndims /= 4) error stop 'Array must have 4 dimensions.'
         call C_F_POINTER(arr%shape_ptr, f_shape, [arr%ndims])
         call C_F_POINTER(arr%data_ptr, f_4D, f_shape)
     end subroutine convert_to_4D_array

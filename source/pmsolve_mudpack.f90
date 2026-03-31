@@ -175,9 +175,9 @@ contains
         SOL_tmp(1:NX, 1:NY, 1:NZ) = RHS_pm(neq, NXs + 1:NXf - 1, NYs + 1:NYf - 1, NZs + 1:NZf - 1)
 
         if (has_bc) then
-            CX = 1.d0!/DXpm**2
-            CY = 1.d0!/DYpm**2
-            CZ = 1.d0!/DZpm**2
+            CX = 1.d0/DXpm**2
+            CY = 1.d0/DYpm**2
+            CZ = 1.d0/DZpm**2
             ! Set boundary conditions
             !-->Set Boundary Conditions
             !---> XMIN,XMAX
@@ -209,7 +209,7 @@ contains
         iprm(1) = 0
         call mud3sp(iprm, fprm, work, cfx, cfy, cfz, bndc, rhs, sol_tmp, mgopt, ierror)
         if (ierror /= 0) then
-            write(*,*) 'Error during mud3sp initialization for system ', system, &
+            write(*,*) 'Error during mud3sp initialization for equation ', neq, &
                         ' ierror = ', ierror
         endif
         
@@ -218,7 +218,7 @@ contains
         iprm(1) = 1
         call mud3sp(iprm, fprm, work, cfx, cfy, cfz, bndc, rhs, sol_tmp, mgopt, ierror)
         if (ierror /= 0) then
-            write(*,*) 'Error during mud3sp solve for system ', system, ' ierror = ', ierror
+            write(*,*) 'Error during mud3sp solve for equation ', neq, ' ierror = ', ierror
         endif
 
         ! Store the computed solution back to SOL_pm
@@ -268,9 +268,11 @@ contains
         !       which are used to input mixed boundary conditions to mud3sp.
         !       the boundaries are numbered one thru six and the form of
         !       conditions are described below.
-        !                                          
-        integer, intent(in) :: kbdy, xory, yorz, alfa
-        real, intent(inout) :: phi_val
+        !
+        integer, intent(in) :: kbdy
+        real(dp), intent(in) :: xory, yorz
+        real(dp), intent(out) :: alfa
+        real(dp), intent(out) :: phi_val
         ! For Dirichlet boundary conditions with fixed value 0, nothing is required.
         phi_val = 0.0_dp
     end subroutine bndc

@@ -110,7 +110,8 @@ contains
         real(c_double), intent(inout), target  :: UP_in(3, NVR_in), GP_in(3, NVR_in)
         type(ND_Array), intent(out)            :: RHS_pm_out, Vel_out
 
-        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :), Vel_ptr(:, :, :, :)
+        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :) => null()
+        real(c_double), pointer                :: Vel_ptr(:, :, :, :) => null()
 
         call vpm(XP_in, QP_in, UP_in, GP_in, NVR_in, neqpm_in, WhatToDo, &
                  RHS_pm_ptr, Vel_ptr, NTIME_in, NI_in, NVR_size_in)
@@ -131,7 +132,7 @@ contains
         real(c_double), intent(inout), target  :: XP_in(3, NVR_in), QP_in(neqpm_in + 1, NVR_in)
         type(ND_Array), intent(out)            :: RHS_pm_out
         ! Local variables
-        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :)
+        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :) => null()
         call vpm_project_and_solve(NTIME_in, XP_in, QP_in, NVR_in, NVR_size_in, &
                                    neqpm_in, RHS_pm_ptr)
         if (associated(RHS_pm_ptr)) RHS_pm_out = from_intrinsic(RHS_pm_ptr, shape(RHS_pm_ptr))
@@ -161,8 +162,9 @@ contains
         real(c_double), intent(inout), target  :: UP_in(3, NVR_in), GP_in(3, NVR_in)
         type(ND_Array), intent(out)            :: RHS_pm_out, Vel_out
         ! Local variables
-        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :), Vel_ptr(:, :, :, :)
-        
+        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :) => null()
+        real(c_double), pointer                :: Vel_ptr(:, :, :, :) => null()
+
         call vpm_solve_velocity(NTIME_in, XP_in, QP_in, UP_in, GP_in, NVR_in, NVR_size_in, &
                                 neqpm_in, RHS_pm_ptr, vel_ptr)
         if (associated(RHS_pm_ptr)) RHS_pm_out = from_intrinsic(RHS_pm_ptr, shape(RHS_pm_ptr))
@@ -182,18 +184,19 @@ contains
         real(c_double), intent(inout), target  :: UP_in(3, NVR_in), GP_in(3, NVR_in)
         type(ND_Array), intent(out)            :: RHS_pm_out, Vel_out, Deform_out
         ! Local variables
-        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :), Vel_ptr(:, :, :, :)
-        real(c_double), pointer                :: deform_ptr(:, :, :, :)
-        
+        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :) => null()
+        real(c_double), pointer                :: Vel_ptr(:, :, :, :) => null()
+        real(c_double), pointer                :: deform_ptr(:, :, :, :) => null()
+
         call vpm_solve_velocity_deformation(NTIME_in, XP_in, QP_in, UP_in, GP_in, NVR_in, NVR_size_in, &
                                             neqpm_in, RHS_pm_ptr, vel_ptr, deform_ptr)
-        if (associated(RHS_pm_ptr)) then 
+        if (associated(RHS_pm_ptr)) then
             RHS_pm_out = from_intrinsic(RHS_pm_ptr, shape(RHS_pm_ptr))
         endif
-        if (associated(Vel_ptr)) then 
+        if (associated(Vel_ptr)) then
             Vel_out = from_intrinsic(Vel_ptr, shape(Vel_ptr))
         endif
-        if ((associated(deform_ptr)))  then 
+        if ((associated(deform_ptr)))  then
             Deform_out = from_intrinsic(deform_ptr, shape(deform_ptr))
         endif
     end subroutine call_vpm_solve_velocity_deformation
@@ -201,7 +204,7 @@ contains
     subroutine call_vpm_interpolate(NTIME_in, XP_in, QP_in, UP_in, GP_in, NVR_in, NVR_size_in,  &
                                     neqpm_in, RHS_pm_out                                        &
     ) bind(C, name='vpm_interpolate')
-        use vpm_lib, only: vpm_solve_velocity_deformation
+        use vpm_lib, only: vpm_interpolate
         use ND_Arrays
         implicit none
         ! Interface for the arguments
@@ -210,11 +213,10 @@ contains
         real(c_double), intent(inout), target  :: UP_in(3, NVR_in), GP_in(3, NVR_in)
         type(ND_Array), intent(out)            :: RHS_pm_out
         ! Local variables
-        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :), Vel_ptr(:, :, :, :)
-        real(c_double), pointer                :: deform_ptr(:, :, :, :)
-        
-        call vpm_solve_velocity_deformation(NTIME_in, XP_in, QP_in, UP_in, GP_in, NVR_in, NVR_size_in, &
-                                            neqpm_in, RHS_pm_ptr, vel_ptr, deform_ptr)
+        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :) => null()
+
+        call vpm_interpolate(NTIME_in, XP_in, QP_in, UP_in, GP_in, NVR_in, NVR_size_in, &
+                             neqpm_in, RHS_pm_ptr)
         if (associated(RHS_pm_ptr)) RHS_pm_out = from_intrinsic(RHS_pm_ptr, shape(RHS_pm_ptr))
     end subroutine call_vpm_interpolate
 
@@ -231,8 +233,8 @@ contains
         real(c_double), intent(inout), target  :: UP_in(3, NVR_in), GP_in(3, NVR_in)
         type(ND_Array), intent(out)            :: RHS_pm_out
         ! Local variables
-        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :)
-        
+        real(c_double), pointer                :: RHS_pm_ptr(:, :, :, :) => null()
+
         call vpm_diffuse(NI_in, XP_in, QP_in, UP_in, GP_in, NVR_in, NVR_size_in, RHS_pm_ptr)
         if (associated(RHS_pm_ptr)) RHS_pm_out = from_intrinsic(RHS_pm_ptr, shape(RHS_pm_ptr))
         end subroutine call_vpm_diffuse
@@ -535,7 +537,7 @@ contains
         type(c_ptr), intent(inout) :: cptr
         character(len=MAX_STRING_LENGTH), intent(in) :: fstring
 
-        character(kind=c_char, len=MAX_STRING_LENGTH), target :: fstring_t
+        character(kind=c_char, len=MAX_STRING_LENGTH), target, save :: fstring_t
         integer :: i, trimmed_length, full_length
 
         fstring_t = trim(fstring)//c_null_char

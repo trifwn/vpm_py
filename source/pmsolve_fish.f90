@@ -150,7 +150,8 @@ contains
       !-->Set Right hand Side term (except for boundary conditions)
       NN = NX*NY
       allocate (Sol_pm2(NX, NY))
-      SOL_pm2 = -RHS_pm(neq, NXs + 1:NXf - 1, NYs + 1:NYf - 1, 1)
+      SOL_pm2 = 0.d0
+      SOL_pm2(2:NX-1, 2:NY-1) = -RHS_pm(neq, NXs + 1:NXf - 1, NYs + 1:NYf - 1, 1)
 
       !-->Set Boundary Conditions
       NN = NY
@@ -208,7 +209,8 @@ contains
 
       NN = NX*NY
       allocate (Sol_pm2(NX, NY))
-      SOL_pm2 = -RHS_pm(neq, NXs + 1:NXf - 1, NYs + 1:NYf - 1, 1)
+      SOL_pm2 = 0.d0
+      SOL_pm2(2:NX-1, 2:NY-1) = -RHS_pm(neq, NXs + 1:NXf - 1, NYs + 1:NYf - 1, 1)
 
       !-->Set Boundary Conditions
       NN = NY

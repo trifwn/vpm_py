@@ -90,8 +90,9 @@ contains
       Q_pm = 0.d0
       fpriv = 0.d0
 
-      !$omp parallel private(nv, inode, jnode, knode, i, j, k, x, y, z, fx, fy, fz, f, itype, ips, ipf) &
-      !$omp shared(QP,fpriv, Q_pm, QpX, Qprojtype, ipar, isize, ieq, neq)
+      !$omp parallel private(nv, inode, jnode, knode, i, j, k, x, y, z, fx, fy, fz, f, itype, ips, ipf, fpriv) &
+      !$omp shared(QP, Q_pm, XP, Qprojtype, ipar, isize, ieq, neq)
+      fpriv = 0.d0
       !$omp do
       do nv = 1, ipar
          itype = Qprojtype(nv)
@@ -202,7 +203,7 @@ contains
                do i = 1, NXpm
                   if ( &
                      (i .lt. NXs) .or. (i .gt. NXf) .or. (j .lt. NYs) .or. &
-                     (j .ge. NYf) .or. (k .lt. NZs) .or. (k .gt. NZf) &
+                     (j .gt. NYf) .or. (k .lt. NZs) .or. (k .gt. NZf) &
                      ) then
                      Qproj(ieq(1:neq), i, j, k) = 0.d0
                      Qproj(ieq(neq), i, j, k) = DVpm
@@ -251,7 +252,7 @@ contains
       integer, intent(in)     :: Qprojtype(ipar)
 
       real(dp)                :: fx, fy, f, x, y
-      integer                 :: inode, jnode, i, j, k, nv, itype, neq, ips, ipf
+      integer                 :: inode, jnode, i, j, k, nv, itype, ips, ipf
 
       !-->Projection function (TSC)
       Qproj = 0.d0
@@ -320,7 +321,7 @@ contains
       real(dp), intent(in) :: Qpar(isize, ipar), QpX(3, ipar) !, QINF(neq)
       integer, intent(in) :: Qprojtype(ipar)
       real(dp)   :: fx, fy, f, x, y !, z, fz
-      integer            :: i, j, k, nv, inode, jnode, itype, neq, ips, ipf
+      integer            :: i, j, k, nv, inode, jnode, itype, ips, ipf
       ! integer            ::omp_get_max_threads, omp_get_num_threads
       ! integer            :: knode, nbj, nb
       !-->Projection function (TSC)
@@ -396,7 +397,7 @@ contains
       real(dp)   :: Qproj(isize, NXpm, NYpm, NZpm)
       !f2py depend(isize, NXpm, NYpm, NZpm) :: Qproj(isize, NXpm, NYpm, NZpm)
       ! real(dp)   :: fx, fy, fz, f, x, y, z,
-      integer            ::  i, j, k, neq, IDVPMt
+      integer            ::  i, j, k, IDVPMt
       ! integer            :: inode, jnode, knode, nv, itype, nbj, nb
       IDVPMt = IDVPM
       if (iflag .eq. 1) IDVPMt = 1
@@ -406,7 +407,7 @@ contains
          !$omp do
          do j = 1, NYpm
             do i = 1, NXpm
-               if (i .lt. NXs .or. i .gt. NXf .or. j .lt. NYs .or. j .ge. NYf) then
+               if (i .lt. NXs .or. i .gt. NXf .or. j .lt. NYs .or. j .gt. NYf) then
                   Qproj(ieq(1:neq - 1), i, j, k) = 0.d0
                   cycle
                end if
@@ -425,7 +426,7 @@ contains
          !$omp do
          do j = 1, NYpm
             do i = 1, NXpm
-               if (i .lt. NXs .or. i .gt. NXf .or. j .lt. NYs .or. j .ge. NYf) then
+               if (i .lt. NXs .or. i .gt. NXf .or. j .lt. NYs .or. j .gt. NYf) then
                   Qproj(ieq(neq), i, j, k) = DVpm
                   Qproj(ieq(1:neq - 1), i, j, k) = 0.d0
                   cycle
