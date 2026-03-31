@@ -246,7 +246,7 @@ contains
       Qproj, Qpar, QpX, Qprojtype, ipar, isize, ieq, neq, QINF &
       )
       implicit none
-      integer, intent(in)     :: ipar, isize, ieq(neq)
+      integer, intent(in)     :: ipar, isize, neq, ieq(neq)
       real(dp), intent(out)   :: Qproj(isize, NXpm, NYpm, NZpm)
       real(dp), intent(in)    :: Qpar(isize, ipar), QpX(3, ipar), QINF(neq)
       integer, intent(in)     :: Qprojtype(ipar)
@@ -313,7 +313,7 @@ contains
 
    subroutine project_particles_2D_vol(Qproj, Qpar, QpX, Qprojtype, ipar, isize, ieq, neq)
       implicit none
-      integer, intent(in) :: ipar, isize, ieq(neq)
+      integer, intent(in) :: ipar, isize, neq, ieq(neq)
       ! real(dp), intent(out), dimension(:,:,:) :: Qproj
       real(dp), intent(out):: Qproj(NXpm, NYpm, NZpm)
       !f2py depend(NXpm, NYpm, NZpm) :: Qproj(NXpm, NYpm, NZpm)
@@ -392,7 +392,7 @@ contains
    !--------------------------------------------------------------------------!
    subroutine project_vol2d(Qproj, isize, ieq, neq, iflag)
       implicit none
-      integer, intent(in) :: isize, ieq(neq), iflag
+      integer, intent(in) :: isize, neq, ieq(neq), iflag
       ! real(dp) , intent(out), dimension(:,:, :, :) :: Qproj
       real(dp)   :: Qproj(isize, NXpm, NYpm, NZpm)
       !f2py depend(isize, NXpm, NYpm, NZpm) :: Qproj(isize, NXpm, NYpm, NZpm)

@@ -68,7 +68,7 @@ contains
         ! Local variables
         real(dp)    :: XMinCalc, XmaxCalc, YMinCalc, YmaxCalc, ZminCalc, ZmaxCalc, CX, CY, CZ
         integer     :: nx, ny, nz
-        integer     :: ierror, system
+        integer     :: ierror
         Integer     :: i, j, k
         integer     :: ixp, jyq, kzr, iex, jey, kez
         integer     :: temp, e
