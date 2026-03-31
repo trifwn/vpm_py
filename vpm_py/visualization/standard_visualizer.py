@@ -1,7 +1,7 @@
 from . import Visualizer, ResultPlot, SliceFilter_3D, SliceStrategy, ValueSelector, MeshQuantityOfInterest, PositionFilter
 
 class StandardVisualizer(Visualizer):
-    def __new__(
+    def __init__(
         self,
         plot_particles: tuple[str, str] | None = None,
         plot_mesh: tuple[str, str] | None = None,
@@ -67,7 +67,7 @@ class StandardVisualizer(Visualizer):
                 plot_options.append(plot_mesh_quantity_z)
                 plot_options.append(plot_mesh_quantity_y)
 
-        return Visualizer(
+        super().__init__(
             figure_size=figure_size,
-            plot_options= plot_options
+            plot_options=plot_options,
         )

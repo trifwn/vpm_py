@@ -56,14 +56,20 @@ def hill_vortex(
     theta_outside = theta[outside_mask]
     r_outside = r[outside_mask]
 
-    u_phi[outside_mask]   = U * np.sin(theta_outside) * (1 - a**3 / r_outside**3)
-    u_theta[outside_mask] = U * np.cos(theta_outside) * (1 + a**3 / (2 * r_outside**3))
+    u_r[outside_mask]     = U * np.cos(theta_outside) * (1 - a**3 / r_outside**3)
+    u_theta[outside_mask] = -U * np.sin(theta_outside) * (1 + a**3 / (2 * r_outside**3))
+    u_phi[outside_mask]   = 0
     omega_phi[outside_mask] = 0
 
-    # Unit vectors (Converting to Cartesian coordinates)
-    velocity[:,:,:,0] = 0
-    velocity[:,:,:,1] = 0
-    velocity[:,:,:,2] = 0
+    # Convert spherical (u_r, u_theta, u_phi) to Cartesian coordinates
+    velocity[:,:,:,0] = (u_r * np.sin(theta) * np.cos(phi)
+                       + u_theta * np.cos(theta) * np.cos(phi)
+                       - u_phi * np.sin(phi))
+    velocity[:,:,:,1] = (u_r * np.sin(theta) * np.sin(phi)
+                       + u_theta * np.cos(theta) * np.sin(phi)
+                       + u_phi * np.cos(phi))
+    velocity[:,:,:,2] = (u_r * np.cos(theta)
+                       - u_theta * np.sin(theta))
     
     
     vorticity[:,:,:,0] = -omega_phi * np.sin(phi) 

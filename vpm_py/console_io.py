@@ -47,6 +47,9 @@ def print_IMPORTANT(
 def print_divider(rank = 0):
     "Fill the screen with a divider"
     # Get the terminal size
-    rows, columns = os.popen('stty size', 'r').read().split()
+    try:
+        rows, columns = os.popen('stty size', 'r').read().split()
+    except ValueError:
+        columns = 150
     if rank == 0:
         print(f"\033[93m{'-'*int(columns)}\033[00m")

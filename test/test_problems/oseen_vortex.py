@@ -1,6 +1,6 @@
 import numpy as np
 from vpm_py import VPM
-from scipy.special import gammainc
+from scipy.special import exp1
 
 def oseen_vortex(
     control_points: np.ndarray, 
@@ -24,21 +24,21 @@ def oseen_vortex(
     exponent = r**2 / (4 * viscosity * t)
     D = G / (2 * np.pi)
 
-    u_theta = (D/r) *(1 - np.exp(-exponent))
-
     r_safe = np.where(r == 0, 1e-10, r)
+
+    u_theta = (D/r_safe) *(1 - np.exp(-exponent))
     
     # Compute the pressure field
     pressure = density * D**2 * (
         1/(2 * r_safe**2) * (1 - np.exp(-exponent))**2 
         - 1/(4 * viscosity * t) * (
-            gammainc(0, exponent) - gammainc(0, 2 * exponent)
+            exp1(exponent) - exp1(2 * exponent)
         )
     )
 
     # Calculate velocity and vorticity
-    velocity[:, :, :, 0] = u_theta * np.sin(theta) 
-    velocity[:, :, :, 1] = -u_theta * np.cos(theta)
+    velocity[:, :, :, 0] = -u_theta * np.sin(theta)
+    velocity[:, :, :, 1] =  u_theta * np.cos(theta)
     velocity[:, :, :, 2] = 0
 
     vorticity[:, :, :, 0] = 0

@@ -10,10 +10,10 @@ class DataAdapter(ABC):
     def __init__(
         self,
         quantity_of_interest: QuantityOfInterest,
-        filters: list[Filter ] = []
+        filters: list[Filter] | None = None,
     ):
         self.quantity_of_interest = quantity_of_interest
-        self.filters = filters
+        self.filters = filters if filters is not None else []
     
     def apply_filters(self, data):
         filter_info = {}
@@ -173,8 +173,10 @@ class DataAdapterFactory:
     def create_adapter(
         plot_type: str, 
         quantity_of_interest: QuantityOfInterest, 
-        filters: list[Filter] = []
+        filters: list[Filter] | None = None,
     ):
+        if filters is None:
+            filters = []
         if plot_type == 'particles':
             return ParticleDataAdapter(quantity_of_interest, filters)
         elif plot_type == 'mesh':

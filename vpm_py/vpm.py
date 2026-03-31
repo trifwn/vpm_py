@@ -107,19 +107,19 @@ class VPM(object):
         """
         self.dpm = np.array([DXpm, DYpm, DZpm])
         self._lib.init(
-            byref(c_double(DXpm)), 
-            byref(c_double(DYpm)), 
-            byref(c_double(DZpm)), 
-            byref(c_int(projection_type)),
-            byref(c_int(boundary_condition)), 
-            byref(c_int(constant_particle_volume)), 
+            byref(c_double(DXpm)),
+            byref(c_double(DYpm)),
+            byref(c_double(DZpm)),
+            byref(c_int(NBI)),
+            byref(c_int(NBJ)),
+            byref(c_int(NBK)),
             byref(c_int(ncoarse)),
-            byref(c_int(NBI)), 
-            byref(c_int(NBJ)), 
-            byref(c_int(NBK)), 
-            byref(c_int(use_tree)), 
-            byref(c_int(ilevmax)), 
-            byref(c_int(OMPTHREADS)), 
+            byref(c_int(projection_type)),
+            byref(c_int(boundary_condition)),
+            byref(c_int(constant_particle_volume)),
+            byref(c_int(use_tree)),
+            byref(c_int(ilevmax)),
+            byref(c_int(OMPTHREADS)),
             byref(c_int(is_domain_fixed)),
         )
         if(self.rank == 0) and (self.verbosity > 1):
@@ -158,10 +158,13 @@ class VPM(object):
         # Check if filename exists
         if os.path.exists(filename):
             # Then append a number to the filename
+            base, ext = os.path.splitext(filename)
+            if not ext:
+                ext = ".mp4"
             i = 1
-            while os.path.exists(f"{filename}_{i}.mp4"):
+            while os.path.exists(f"{base}_{i}{ext}"):
                 i += 1
-            filename = f"{filename}_{i}.mp4"
+            filename = f"{base}_{i}{ext}"
             
         self.visualizer.setup_animation_writer(
             filename = filename, 
@@ -231,12 +234,9 @@ class VPM(object):
         if particle_charges is not None:
             self.particles.particle_charges = particle_charges
         
-        NVR_size = self.particles.NVR 
-        if num_particles is None:
-            num_particles = NVR_size
-        self.particles.validate_stored_particle_counts(NVR_size)
+        self.particles.validate_stored_particle_counts()
 
-        XP_ptr, UP_ptr, QP_ptr, GP_ptr = self.particles.get_array_pointers(return_all=True) 
+        XP_ptr, UP_ptr, QP_ptr, GP_ptr = self.particles.get_array_pointers(return_all=True)
         NVR_size = self.particles.NVR
         if num_particles is None:
             num_particles = NVR_size

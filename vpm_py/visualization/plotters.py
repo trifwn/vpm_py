@@ -21,7 +21,7 @@ class Plotter(ABC):
         self, 
         fig: Figure, 
         ax: Axes | Axes3D, 
-        options: dict[str, Any] = {},
+        options: dict[str, Any] | None = None,
     ):
         """
         Initialize the Plotter.
@@ -37,7 +37,7 @@ class Plotter(ABC):
         self.plot = None
         self.colorbar = None
         self.is_3d = isinstance(ax, Axes3D)
-        self.options = options
+        self.options = options if options is not None else {}
         self._title = self.ax.set_title('')
         self.setup_plot()
 
@@ -229,7 +229,9 @@ class MeshPlotter(Plotter):
         else:
             norm = None
         if 's' in self.options.keys():
-            self.s = self.options['s'] 
+            self.s = self.options['s']
+        else:
+            self.s = None
 
         self.base_s = 5
         if self.is_3d:
@@ -423,7 +425,12 @@ class SlicePlotter(Plotter):
                 return
         
     def get_artists(self):
-        return super().get_artists() + [self.plot, self.colorbar, self.slice_plane_surf, self.annotation]
+        artists = super().get_artists() + [self.plot, self.colorbar]
+        if self.slice_plane_surf is not None:
+            artists.append(self.slice_plane_surf)
+        if self.annotation is not None:
+            artists.append(self.annotation)
+        return artists
     
     def update(self, plot_data, title=None):
         """

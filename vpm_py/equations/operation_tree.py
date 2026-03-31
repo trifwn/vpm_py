@@ -125,7 +125,7 @@ class OperationTree:
                 print(prefix + ("└── " if is_last else "├── ") + str(node.value))
                 for i, child in enumerate(node.leaf_nodes):
                     new_prefix = prefix + ("    " if is_last else "│   ")
-                    self._visualize_recursive(child, new_prefix, i == len(node.leaf_nodes) - 1)
+                    self._visualize_recursive_str(child, new_prefix, i == len(node.leaf_nodes) - 1)
             except AttributeError:
                 print(prefix + ("└── " if is_last else "├── ") + str(node))
                 return
@@ -147,7 +147,7 @@ class OperationTree:
             ax.text(pos[0], pos[1], str(node.value), ha='center', va='center', bbox=dict(boxstyle="round,pad=0.3", edgecolor='black', facecolor='lightgray'))
 
             # Calculate positions for children
-            child_pos = self._get_child_positions(pos, level, width)
+            child_pos = self._get_child_positions(pos, level, width, node)
 
             # Draw edges and recursively draw children
             for i, child in enumerate(node.leaf_nodes):
@@ -155,10 +155,10 @@ class OperationTree:
                     ax.plot([pos[0], child_pos[i][0]], [pos[1] - 0.2, child_pos[i][1] + 0.2], color='black')  # Draw edge
                     self._visualize_recursive_plot(child, ax, child_pos[i], level + 1, width // 2)
 
-    def _get_child_positions(self, parent_pos, level, width):
+    def _get_child_positions(self, parent_pos, level, width, node=None):
         # Calculate positions for children based on the parent's position
         positions = []
-        num_children = len(self.root.leaf_nodes)
+        num_children = len(node.leaf_nodes) if node is not None else len(self.root.leaf_nodes)
         for i in range(num_children):
             x_offset = (i - (num_children - 1) / 2) * (width / num_children)
             positions.append((parent_pos[0] + x_offset, parent_pos[1] - 1))

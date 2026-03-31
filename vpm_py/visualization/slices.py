@@ -3,7 +3,7 @@ from enum import Enum
 from scipy.integrate import simpson as simps
 
 class SliceStrategy(Enum):
-    MIDDLE = "middle" 
+    MIDDLE = "middle"
     MAX_INTEGRAL = "max_integral"
     POSITION = "position"
 
@@ -15,9 +15,11 @@ class SliceStrategy(Enum):
         else:
             return False
 
+    __hash__ = Enum.__hash__
+
 class Plane(Enum):
-    X = "X" 
-    Y = "Y" 
+    X = "X"
+    Y = "Y"
     Z = "Z"
 
     def __eq__(self, other):
@@ -27,6 +29,8 @@ class Plane(Enum):
             return self.value == other.value
         else:
             return False
+
+    __hash__ = Enum.__hash__
 
 class Slicer:
     def __init__(
