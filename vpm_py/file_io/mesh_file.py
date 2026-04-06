@@ -82,4 +82,10 @@ def process_pm_file_dat(filename: str, folder: str | None = None):
     mesh_charges = np.array([mesh_data["QXS"], mesh_data["QYS"], mesh_data["QZS"]])
     mesh_vortex_stretching = np.zeros_like(mesh_positions)
 
-    return mesh_positions, mesh_velocities, mesh_charges, mesh_vortex_stretching
+    neq = mesh_charges.shape[0]
+    mesh_solution = np.zeros_like(mesh_charges)
+    mesh_p = np.zeros_like(mesh_positions[0])
+    mesh_q = np.zeros_like(mesh_positions[0])
+    mesh_u = np.zeros_like(mesh_positions)
+
+    return neq, mesh_positions, mesh_velocities, mesh_charges, mesh_vortex_stretching, mesh_solution, mesh_p, mesh_q, mesh_u

@@ -129,7 +129,7 @@ class ValueFilter(Filter):
         self,
         tolerance: float,
         value: float = 0,
-        type = Literal['greater', 'less', 'equal'],
+        type: Literal['greater', 'less', 'equal'] = 'equal',
     ):
         self.value = value
         self.tolerance = tolerance
@@ -238,7 +238,7 @@ class ValueSelector(Filter):
     """
     def __init__(
         self,
-        type = Literal['top_num', 'bottom_num', 'top_percentage', 'bottom_percentage'],
+        type: Literal['top_num', 'bottom_num', 'top_percentage', 'bottom_percentage'] = 'top_num',
         value: float = 0,
     ):
         self.value = value
@@ -260,7 +260,11 @@ class ValueSelector(Filter):
         elif self.type == 'top_num':
             val = min(self.value, len(quantity)- 1)
             mask = quantity > np.sort(quantity, axis= None)[-val]
-            
+        elif self.type == 'bottom_num':
+            val = min(self.value, len(quantity) - 1)
+            mask = quantity < np.sort(quantity, axis=None)[val]
+        else:
+            raise ValueError(f"Invalid type: {self.type}")
         
         masked_data = {}
         for key, value in data.items():

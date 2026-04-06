@@ -11,7 +11,7 @@ class CoordinateTerm:
         return r"\text{" + self.name + "}"
     
     def get_dimensionality(self):
-        return (self.n_components,)
+        return self.n_components
 
     def get_structure(self):
         return {self.name : self}

@@ -105,7 +105,7 @@ class Visualizer:
         s = f"PM Gird size: {grid_size} = {np.prod(grid_size):,} cells\n"
         s += f"Number of particles: {num_particles:,}\n"
         s += f"DXpm = {dpm[0]:.3f}, DYpm = {dpm[1]:.3f}, DZpm = {dpm[2]:.3f}\n"
-        s += f"Dt  = {dt:.4f}" if dt else ""
+        s += f"Dt  = {dt:.4f}" if dt is not None else ""
         self.description.set_text(s)
 
     def get_artists(self) -> list[Artist]:
@@ -212,9 +212,9 @@ class Visualizer:
             """Handle keyboard events to control frames."""
             print(f"Key pressed: {event.key}")
             if event.key == 'right':  # Move forward
-                self.on_next(None)
+                next_frame(None)
             elif event.key == 'left':  # Move backward
-                self.on_prev(None)
+                prev_frame(None)
 
         # Create the buttons for next/previous frame. Buttons should be placed at the bottom of the plot
         # On the left and be relatively small
@@ -272,7 +272,7 @@ class Visualizer:
                 neq
             )
         title = f"Frame {frame}, Realtime = {frame* 0.1:.1f}s"
-        if time:
+        if time is not None:
             title += f", Time = {time:.2f}s"
         self._update_figure_title(title)
         

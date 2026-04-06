@@ -15,9 +15,9 @@ def visualize_vorticity(
     NN_bl (list): List containing the start and end indices for the 3D domain (ix, iy, iz).
     """
 
-    Dpm= vpm.dpm,
-    NN= vpm.particle_mesh.grid_size,
-    Xbound= vpm.particle_mesh.xbound,
+    Dpm = vpm.dpm
+    NN = vpm.particle_mesh.grid_size
+    Xbound = vpm.particle_mesh.xbound
     
     nx = NN[0]
     ny = NN[1]

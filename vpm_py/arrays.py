@@ -205,7 +205,7 @@ class F_Array(object):
 
     def _call_fortran_op(self, other: "F_Array", op: str):
         # Call Fortran operation
-        result_array = F_Array(np.array(self.shape, copy=True, dtype=np.float64))
+        result_array = F_Array(np.array(self.shape, copy=True, dtype=np.int32))
 
         if op == 'add':
             self._lib_array.add(byref(self.to_ctype()), byref(other.to_ctype()), byref(result_array.to_ctype()))
@@ -270,35 +270,51 @@ class F_Array(object):
     
     def __iadd__(self, other):
         result = self.__add__(other)
-        self.data = result.data
+        if isinstance(result, F_Array):
+            self.data_container[:] = result.data
+        else:
+            self.data_container[:] = result
         return self
-    
+
     def __isub__(self, other):
         result = self.__sub__(other)
-        self.data = result.data
+        if isinstance(result, F_Array):
+            self.data_container[:] = result.data
+        else:
+            self.data_container[:] = result
         return self
-    
+
     def __imul__(self, other):
         result = self.__mul__(other)
-        self.data = result.data
+        if isinstance(result, F_Array):
+            self.data_container[:] = result.data
+        else:
+            self.data_container[:] = result
         return self
-    
+
     def __itruediv__(self, other):
         result = self.__truediv__(other)
-        self.data = result.data
+        if isinstance(result, F_Array):
+            self.data_container[:] = result.data
+        else:
+            self.data_container[:] = result
         return self
     
     def __radd__(self, other):
         return self.__add__(other)
     
     def __rsub__(self, other):
-        return self.__sub__(other)
-    
+        # other - self: subtraction is not commutative
+        return -(self.__sub__(other))
+
     def __rmul__(self, other):
         return self.__mul__(other)
-    
+
     def __rtruediv__(self, other):
-        return self.__truediv__(other)
+        # other / self: division is not commutative
+        if np.isscalar(other):
+            return other / self.data
+        return other / self.data
     
     def __rmatmul__(self, other):
         raise NotImplementedError("Matrix multiplication not implemented yet")
@@ -317,9 +333,6 @@ class F_Array(object):
             del self.data_ptr
             del self.ndims
             del self.total_size
-            # if self._lib_array_path:
-                # os.remove(self._lib_array_path)
-            del self
         except Exception as e:
             print(f"Error during deletion: {e}")
 

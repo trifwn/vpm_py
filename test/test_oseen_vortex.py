@@ -267,7 +267,7 @@ def main(
             QPR = vpm.particles.particle_charges
             GPR = vpm.particles.particle_deformations
             # Diffuse the particles
-            QPR[:3,:] = QPR[:3,:] - GPR[:, :] *  DT
+            QPR[:3,:] = QPR[:3,:] - GPR[:3, :] *  DT
             print('Diffusion finished: with viscosity = ', VISCOSITY)
     
         XPR = vpm.particles.particle_positions

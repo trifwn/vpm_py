@@ -105,10 +105,13 @@ class PDETerm(Expression):
         return instance
 
     def __init__(self, name: str, function_of: list, num_dimensions: int):
+        if hasattr(self, '_initialized'):
+            return
         super().__init__()
         self.name = name
         self.function_of = function_of
         self.num_dimensions = num_dimensions
+        self._initialized = True
 
     def __str__(self):
         return self.name
@@ -134,6 +137,8 @@ class Constant(PDETerm):
         return instance
 
     def __init__(self, name: str):
+        if hasattr(self, '_initialized'):
+            return
         super().__init__(name=name, function_of=[], num_dimensions=0)
 
     def __str__(self):

@@ -43,8 +43,8 @@ class ResultPlot:
         type: Literal['particle', 'mesh'],
         quantity: str,
         component: str,
-        filters: list[Filter] = [],
-        options: dict = {}
+        filters: list[Filter] | None = None,
+        options: dict | None = None,
     ) -> None:
         """
         Initializes a new instance of the class.
@@ -61,8 +61,8 @@ class ResultPlot:
         self.type = type
         self.quantity = quantity
         self.component = component
-        self.filters = filters
-        self.options = options
+        self.filters = filters if filters is not None else []
+        self.options = options if options is not None else {}
         self.plotter = None
         self.data_adapter = None
         self.quantity_of_interest = None

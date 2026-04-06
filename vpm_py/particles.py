@@ -241,7 +241,7 @@ class Particles:
             filename: str = "particles", 
             folder: str = "results", 
             filetype: str = "h5",
-            metadata: dict[str, float] = {},
+            metadata: dict[str, float] | None = None,
         ) -> None:
         """
         Save the particles to a file named: folder/____filename where the ____ indicates the timestep

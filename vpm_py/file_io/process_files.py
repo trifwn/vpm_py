@@ -33,8 +33,7 @@ def get_latest_particle_file(
     extension: str ='.h5',
 ):
     files = os.listdir(folder)
-    particle_filename_pattern = pattern + extension 
-    particle_filename_pattern = particle_filename_pattern.replace('.', '\.')
+    particle_filename_pattern = pattern + re.escape(extension)
     particle_regex = re.compile(pattern=particle_filename_pattern)
     files = sorted([f for f in files if particle_regex.search(f)])
     if len(files) == 0:

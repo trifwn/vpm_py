@@ -12,8 +12,6 @@ class ParticleMesh:
     ) -> None:
         self.load_lib()
         self.number_equations = num_equations
-        
-        self.load_lib()
         self._velocity = np.zeros((3,0,0,0), dtype=np.float64, order='F')
         self._deformation = np.zeros((3,0,0,0), dtype=np.float64, order='F')
         self._pressure = np.zeros((0,0,0), dtype=np.float64, order='F')
@@ -269,6 +267,8 @@ class ParticleMesh:
             self.SOL = sol
 
         if velocity is not None:
+            if isinstance(velocity, F_Array):
+                velocity = velocity.to_numpy()
             if not np.shares_memory(velocity, self._velocity):
                 del self._velocity
             self.velocity = velocity
@@ -283,9 +283,9 @@ class ParticleMesh:
         if pressures is not None:
             if isinstance(pressures, F_Array):
                 pressures = pressures.to_numpy()
-                u_pressure = pressures[0, :, :, :]
-                q_pressure = pressures[1, :, :, :]
-                pressure   = pressures[2, :, :, :]
+            u_pressure = pressures[0, :, :, :]
+            q_pressure = pressures[1, :, :, :]
+            pressure   = pressures[2, :, :, :]
 
             if not np.shares_memory(pressure, self._pressure):
                 del self._pressure
@@ -362,11 +362,11 @@ class ParticleMesh:
         import h5py as h5
         if not folder.endswith("/"):
             folder += "/"
-        filename = os.path.join(folder, filename)
+        filepath = os.path.join(folder, filename)
 
         # Open in append Mode
-        with h5.File(filename, 'a') as f:
-            f.create_dataset(filename, data=self.pressure)
+        with h5.File(filepath, 'a') as f:
+            f.create_dataset("pressure", data=self.pressure)
 
     def add_metadata_to_file(self, filename: str, folder: str, metadata: dict):
         """

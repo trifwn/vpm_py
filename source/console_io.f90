@@ -82,10 +82,10 @@ contains
         real(dp)                         :: min_val(3), max_val(3), mean_val(3), std_val(3)
         integer                          :: i, N, nx, ny, nz
 
-        N = grid%NN(1)*grid%NN(2)*grid%NN(3)
         nx = grid%NN(1)
         ny = grid%NN(2)
         nz = grid%NN(3)
+        N = (nx - 4)*(ny - 4)*(nz - 4)
         ! Calculate the min, max and mean values for each component
         do i = 1, 3
             min_val(i) = minval(   field(i, 3:nx-2, 3:ny-2, 3:nz-2))
